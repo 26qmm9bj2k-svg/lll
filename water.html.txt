@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Счётчик воды</title>
+<style>
+  body { font-family: Arial; background: #e0f7fa; padding: 20px; text-align: center; }
+  h1 { color: #00796b; }
+  .selector-container { margin: 20px 0; }
+  input, button { padding: 10px; font-size: 16px; margin: 5px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { border: 1px solid #004d40; padding: 8px; text-align: center; }
+  th { background: #00796b; color: white; }
+  select { font-size: 16px; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Счётчик воды</h1>
+
+<div class="selector-container">
+  <input type="text" id="username" placeholder="Ваше имя" /><br>
+  <select id="waterAmount"></select><br>
+  <button onclick="addWater()">Добавить воду</button>
+</div>
+
+<table id="leaderboard">
+  <thead>
+    <tr>
+      <th>Имя</th>
+      <th>Выпито воды (мл)</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const select = document.getElementById('waterAmount');
+const usernameInput = document.getElementById('username');
+const leaderboardBody = document.querySelector('#leaderboard tbody');
+
+// Заполняем селектор 50-2500 мл
+for(let i=50; i<=2500; i+=50){
+  let option = document.createElement('option');
+  option.value = i;
+  option.textContent = i + ' мл';
+  select.appendChild(option);
+}
+
+// Загружаем leaderboard из localStorage
+let leaderboard = JSON.parse(localStorage.getItem('waterLeaderboard')) || {};
+
+function saveLeaderboard(){
+  localStorage.setItem('waterLeaderboard', JSON.stringify(leaderboard));
+}
+
+function renderLeaderboard(){
+  leaderboardBody.innerHTML = '';
+  Object.entries(leaderboard)
+        .sort((a,b)=>b[1]-a[1])
+        .forEach(([name, amount])=>{
+          const row = document.createElement('tr');
+          row.innerHTML = `<td>${name}</td><td>${amount}</td>`;
+          leaderboardBody.appendChild(row);
+        });
+}
+
+function addWater(){
+  const name = usernameInput.value.trim();
+  if(!name){ alert('Введите имя'); return; }
+  const amount = parseInt(select.value);
+  leaderboard[name] = (leaderboard[name]||0) + amount;
+  saveLeaderboard();
+  renderLeaderboard();
+  alert(`Добавлено ${amount} мл воды!`);
+}
+
+renderLeaderboard();
+</script>
+
+</body>
+</html>
